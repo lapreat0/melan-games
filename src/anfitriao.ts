@@ -4,7 +4,7 @@ import { embaralhar, texto } from './tipos';
 import type { Elo } from './rede';
 import { JOGOS } from './jogos';
 /** muda quando as mensagens ou os jogos mudam: APK antigo e site novo não se misturam */
-export const PROTO = 2;
+export const PROTO = 3;
 
 const CHAVE = 'mg-sala';
 const ler = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };

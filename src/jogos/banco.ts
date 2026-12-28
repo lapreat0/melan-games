@@ -92,3 +92,13 @@ export const NARRA = {
   salvo: ['Alguém tentou, mas o anjo estava de plantão. Todo mundo acordou vivo.', 'Teve grito, teve correria, e não teve vítima. Agradeçam ao anjo.', 'O assassino errou a porta. Ou alguém trancou por dentro.'],
   nada: ['Por incrível que pareça, ninguém morreu. O assassino pegou no sono.'],
 };
+/** Caçada: [o que gritar, classe que a IA conhece]. Só coisas seguras de procurar correndo. */
+export const CACA: [string, string][] = [
+  ['uma garrafa', 'bottle'], ['um copo ou caneca', 'cup'], ['uma banana', 'banana'], ['uma cadeira', 'chair'], ['um sofá', 'couch'], ['uma planta em vaso', 'potted plant'], ['uma cama', 'bed'], ['um vaso sanitário', 'toilet'],
+  ['uma televisão', 'tv'], ['um controle remoto', 'remote'], ['o celular de outra pessoa', 'cell phone'], ['um micro-ondas', 'microwave'], ['uma pia', 'sink'], ['uma geladeira', 'refrigerator'], ['um livro', 'book'], ['um relógio de parede', 'clock'],
+  ['uma mochila', 'backpack'], ['um guarda-chuva', 'umbrella'], ['uma bolsa', 'handbag'], ['uma bola', 'sports ball'], ['uma tigela', 'bowl'], ['uma laranja', 'orange'], ['uma colher', 'spoon'], ['um notebook', 'laptop'], ['uma mala', 'suitcase'], ['uma escova de dentes', 'toothbrush'],
+];
+/** estes a IA não conhece: a turma julga pela foto */
+export const CACA_LIVRE: [string, string][] = [
+  ['algo mais velho que você', ''], ['a coisa mais feia da casa', ''], ['algo que começa com P', ''], ['algo que não deveria estar onde está', ''], ['alguém fazendo careta', ''], ['algo que daria um péssimo presente', ''], ['um pé esquerdo', ''], ['algo totalmente redondo', ''], ['algo que cabe na boca, mas não deveria', ''], ['a prova de que alguém é bagunceiro', ''],
+];

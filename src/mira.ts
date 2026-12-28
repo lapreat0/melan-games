@@ -1,13 +1,29 @@
 /* Câmera + IA local: acha pessoas na mira e reconhece cada uma pela cor da camisa. Nada sai do celular além de 29 números de cor. */
 import type { ObjectDetector } from '@mediapipe/tasks-vision';
 
-let ia: Promise<ObjectDetector> | null = null;
-export function carregarIA() {
-  ia ??= import('@mediapipe/tasks-vision').then(({ ObjectDetector }) => ObjectDetector.createFromOptions(
+let ia: Promise<ObjectDetector> | null = null, geral: Promise<ObjectDetector> | null = null;
+const criar = (op: { scoreThreshold: number; maxResults: number; categoryAllowlist?: string[] }) => import('@mediapipe/tasks-vision').then(({ ObjectDetector }) => ObjectDetector.createFromOptions(
     { wasmLoaderPath: new URL('./ia/vision_wasm_internal.js', location.href).href, wasmBinaryPath: new URL('./ia/vision_wasm_internal.wasm', location.href).href },
-    { baseOptions: { modelAssetPath: './ia/pessoa.tflite', delegate: 'CPU' }, runningMode: 'IMAGE', scoreThreshold: .32, maxResults: 6, categoryAllowlist: ['person'] },
-  )).catch(e => { ia = null; throw e; });
-  return ia;
+    { baseOptions: { modelAssetPath: './ia/pessoa.tflite', delegate: 'CPU' }, runningMode: 'IMAGE', ...op },
+  ));
+export const carregarIA = () => ia ??= criar({ scoreThreshold: .32, maxResults: 6, categoryAllowlist: ['person'] }).catch(e => { ia = null; throw e; });
+/** o mesmo modelo, agora olhando para todas as 80 coisas que ele conhece */
+export const carregarObjetos = () => geral ??= criar({ scoreThreshold: .28, maxResults: 10 }).catch(e => { geral = null; throw e; });
+/** o modelo confunde parentes próximos; aqui eles valem */
+const PRIMOS: Record<string, string[]> = {
+  bottle: ['vase', 'wine glass'], cup: ['bowl', 'wine glass', 'vase'], bowl: ['cup'], couch: ['bed', 'chair'], bed: ['couch'], chair: ['couch', 'bench'], backpack: ['handbag', 'suitcase'], handbag: ['backpack', 'suitcase'], suitcase: ['handbag', 'backpack'],
+  'potted plant': ['vase'], tv: ['laptop'], laptop: ['tv', 'keyboard'], remote: ['cell phone'], 'cell phone': ['remote'], microwave: ['oven', 'tv'], orange: ['apple', 'sports ball'], 'sports ball': ['orange'], spoon: ['fork'], refrigerator: ['oven'], sink: ['toilet', 'bowl'],
+};
+let vezRecorte = 0;
+/** alterna entre o quadro todo e o miolo, para pegar tanto a geladeira quanto a colher */
+export function objetoNoCentro(det: ObjectDetector, v: HTMLVideoElement, classe: string) {
+  const l = Math.min(v.videoWidth, v.videoHeight) * (vezRecorte++ % 2 ? .55 : 1);
+  g.drawImage(v, (v.videoWidth - l) / 2, (v.videoHeight - l) / 2, l, l, 0, 0, 320, 320);
+  return det.detect(c).detections.some(r => {
+    const q = r.categories[0], b = r.boundingBox;
+    if (!q || !b || Math.abs(b.originX + b.width / 2 - 160) > 110 || Math.abs(b.originY + b.height / 2 - 160) > 120) return false;
+    return q.categoryName === classe || (q.score > .38 && !!PRIMOS[classe]?.includes(q.categoryName));
+  });
 }
 export interface Caixa { x: number; y: number; w: number; h: number } // em pixels do vídeo
 export interface Alvo { caixa: Caixa; cab: boolean; cor: number[] }

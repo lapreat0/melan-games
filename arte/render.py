@@ -266,6 +266,22 @@ def j_cidade():
     for l in (-1,1): tubo([(.05+l*.28-.13,-.17,.62),(.05+l*.28,-.2,.54),(.05+l*.28+.13,-.17,.62)],.03,k)
     esf((.05,-.2,.34),.07,k,(1,.5,1)); m=mat('#ff365b',.5); cil((-.02,.6,1.36),.62,.75,m,(0,-14,0),.12,bis=.05); toro((.07,.6,1.08),.6,.13,mat('#ffffff',.8),(0,-14,0)); esf((-.12,.55,1.78),.17,mat('#ffffff',.8))
 
+def j_batatacostas(): j_batata(False)
+def j_batata(rosto=True):
+    # caixinha de batata frita com cara de quem vigia
+    import random; random.seed(7); y=mat('#ffd34d',.45)
+    for i in range(13): cubo((-.72+.12*i,.12*((i%3)-1),.62+random.uniform(-.05,.32)),(.17,.17,1.5),y,(random.uniform(-6,6),(i-6)*2.2,0),.03)
+    placa([(-.78,-1.35),(.78,-1.35),(1.05,.35),(.5,.16),(0,.1),(-.5,.16),(-1.05,.35)],.4,mat('#ff365b',.35),.1)
+    if not rosto: return
+    w=mat('#ffffff',.2,emi=.3); k=mat(PRETO,.12,sss=0)
+    for l in (-1,1): esf((l*.34,-.5,-.35),.26,w,(1,.5,1.05)); esf((l*.3,-.63,-.33),.12,k,(1,.5,1)); cubo((l*.36,-.6,-.02),(.5,.12,.11),k,(0,l*14,0),.04)
+    tubo([(-.2,-.52,-.88),(.2,-.52,-.88)],.045,k)
+def j_cacada():
+    v=mat('#0e6a43',.35); g=grupo([toro((0,0,.0),.86,.15,v,(90,0,0)),cil((0,0,-1.35),.15,1.05,mat('#ff365b',.35),bis=.06),cil((0,0,-.93),.12,.22,mat('#ffe27a',.3),bis=.03),cil((0,.03,0),.8,.05,mat('#e9fbff',.08,emi=.12),(90,0,0),bis=.01)],(0,38,-8),(.12,0,.3),1.0)
+    w=mat('#ffffff',.2,emi=.3); k=mat(PRETO,.12,sss=0)
+    esf((.12,-.12,.3),.52,w,(1,.45,1)); esf((.04,-.32,.28),.26,mat('#9ed98c',.25),(1,.4,1)); esf((.02,-.41,.27),.14,k,(1,.4,1)); esf((.1,-.47,.35),.05,mat('#ffffff',.1,emi=1))
+    for x,z,r in [(-1.25,1.0,.0),(1.42,-.55,.0)]: placa([((.26 if i%2==0 else .1)*math.sin(R(i*45)),(.26 if i%2==0 else .1)*math.cos(R(i*45))) for i in range(8)],.08,mat('#ffe27a',.4,emi=.4),.03,(x,0,z))
+
 def arma_garrafa():
     g=garrafa(); g.rotation_euler=(R(-74),0,R(9)); g.scale=(1,1,1); rolha((-.27,1.86,.55),(-74,0,9))
 def arma_agua():
@@ -300,7 +316,7 @@ def render(nome,f):
     if arma: pos,alvo,cam.lens=(-.95,-4.3,1.75),(-.1,.3,.12),52
     else: pos,alvo,cam.lens=(0,-9,1.7),(0,0,.12),85
     if nome=='logo': alvo=(0,0,.1); cam.lens=80
-    if nome in ('j_cidade','j_stop','j_lorota','j_testa','j_tiro','j_bomba'): cam.lens=74
+    if nome in ('j_cidade','j_stop','j_lorota','j_testa','j_tiro','j_bomba','j_batata','j_batatacostas','j_cacada'): cam.lens=74
     if nome=='j_lorota': alvo=(.2,0,.12)
     if nome=='j_cidade': alvo=(0,0,.25)
     if nome=='j_rolha': alvo=(.15,0,.35); cam.lens=74

@@ -21,4 +21,4 @@ Atribuição não é exigida; registramos as fontes por transparência. Licença
 | carta.mp3 | Casino Audio (card-slide-1) | Kenney | https://opengameart.org/content/54-casino-sound-effects-cards-dice-chips | CC0 |
 | suspense.mp3 | Drum Roll 1 | tdogproductionz | https://freesound.org/people/tdogproductionz/sounds/850835/ | CC0 |
 
-Modificações: corte, emenda de loop, equalização, compressão, ajuste de volume e conversão para MP3. Os sons do Freesound partiram da prévia pública em alta qualidade.
+Modificações: corte, sobreposição de trechos (aplausos), emenda de loop, equalização, compressão, ajuste de volume e conversão para MP3. Os sons do Freesound partiram da prévia pública em alta qualidade.

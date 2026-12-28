@@ -7,7 +7,7 @@ import { som, vibrar } from '../som';
 import { arte, Av, Bt, Confete, contar, eu, festa, Folha, jog, Moldura, souDono, useResta } from '../ui';
 import { Resultado } from './sala';
 
-function useCamera() {
+export function useCamera() {
   const ref = useRef<HTMLVideoElement>(null), [erro, se] = useState(''), fx = useRef<MediaStream | null>(null), [luz, sl] = useState<null | boolean>(null);
   const abrir = async () => {
     se('');

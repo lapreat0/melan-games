@@ -78,6 +78,12 @@ export function som(n: string) {
     b.buffer = amostras[n]; g.gain.value = .7; b.connect(g).connect(saida); b.start();
   } catch { /* áudio bloqueado */ }
 }
+/** a musiquinha do "batatinha frita", esticada para caber no tempo do verde */
+export function cantiga(ms: number) {
+  if (mudo || !ac || !caixa()) return;
+  const n = [392, 392, 440, 392, 523, 494, 392, 440, 392, 587], p = ms / 1000 / (n.length + .5);
+  n.forEach((f, i) => nota(f, i * p, Math.min(.4, p * .9), 'square', .09));
+}
 export function vibrar(p: number | number[]) {
   // iPhone não vibra pelo navegador
   try { if (nativo()?.vibrar && typeof p === 'number') nativo().vibrar(p); else navigator.vibrate?.(p); } catch { /* sem motor */ }

@@ -9,7 +9,7 @@ const nm = (id: string) => id === eu() ? 'Você' : jog(id).nome;
 const ids = (): string[] => app.env!.jogo!.v.ids;
 const Quem = ({ l, on, toca, nota }: { l: string[]; on?: string; toca: (id: string) => void; nota?: (id: string) => any }) =>
   <div class={'grade' + (l.length > 6 ? ' tres' : '')}>{l.map(i => <button key={i} class={'voto' + (on === i ? ' on' : '')} aria-pressed={on === i} onClick={() => { som('toque'); toca(i); }}><Av id={i} t={72} />{nm(i)}{nota?.(i)}</button>)}</div>;
-const Vencedor = ({ tot, un, uns, txt }: { tot: Record<string, number>; un: string; uns: string; txt?: string }) => {
+export const Vencedor = ({ tot, un, uns, txt }: { tot: Record<string, number>; un: string; uns: string; txt?: string }) => {
   const m = Math.max(...Object.values(tot)), g = Object.keys(tot).filter(i => tot[i] === m);
   return <div class="desfecho">{g.slice(0, 2).map(i => <Av key={i} id={i} t={92} cl="pula" />)}<div><h2 class="gr">{g.length > 1 ? 'Empate no topo' : g[0] === eu() ? 'Você venceu' : `${jog(g[0]).nome} venceu`}</h2><p>{txt ?? contar(m, un, uns)}</p></div></div>;
 };

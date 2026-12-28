@@ -12,4 +12,6 @@ import { stop } from './stop';
 import { lorota } from './lorota';
 import { testa } from './testa';
 import { cidade } from './cidade';
-export const JOGOS: Record<string, Jogo> = Object.fromEntries([rolha, impostor, rabisco, casal, manada, sintonia, cem, relampago, bomba, stop, lorota, testa, cidade].map(j => [j.id, j]));
+import { cacada } from './cacada';
+import { batata } from './batata';
+export const JOGOS: Record<string, Jogo> = Object.fromEntries([rolha, impostor, rabisco, casal, manada, sintonia, cem, relampago, bomba, stop, lorota, testa, cidade, cacada, batata].map(j => [j.id, j]));

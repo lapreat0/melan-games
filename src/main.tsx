@@ -11,10 +11,10 @@ import { sairDaSala, agir, app, mudou, perfil } from './cliente';
 import './estilo.css';
 
 /** trilha de cada jogo; os outros usam a calma */
-const TRILHA: Record<string, string> = { rolha: 'acao', relampago: 'acao', bomba: 'acao', cidade: 'noite' };
+const TRILHA: Record<string, string> = { rolha: 'acao', relampago: 'acao', bomba: 'acao', cacada: 'acao', cidade: 'noite' };
 function App() {
   const a = useApp(), jg = a.env?.jogo;
-  const faixa = a.tela !== 'sala' || !a.env ? null : !jg || jg.v.fase === 'fim' ? 'sala' : TRILHA[jg.id] ?? 'jogo';
+  const faixa = a.tela !== 'sala' || !a.env ? null : !jg || jg.v.fase === 'fim' ? 'sala' : jg.id === 'batata' ? null : TRILHA[jg.id] ?? 'jogo';
   useEffect(() => musica(faixa, !!a.dono), [faixa, !!a.dono]);
   let c;
   if (a.tela === 'entrar') c = <Entrar />;

@@ -1,8 +1,12 @@
 // node testes/jogos.mjs impostor,cem   — 6 celulares jogam pela interface até o fim
 import { ate, bt, comecar, dorme, erros, fim, foto, navegador, relatar, sala, tem } from './lib.mjs';
 const quais = process.argv[2].split(',');
+const FOTOS = process.env.OBJETOS; // pasta com fotos de objetos, para a Caçada
+if (quais.includes('cacada')) { var { readFileSync } = await import('node:fs'); }
 const b = await navegador(), { ps } = await sala(b, 6), h = ps[0];
 await foto(h, 'sala');
+// só sorteia objetos que têm foto de teste
+if (FOTOS) await h.evaluate(() => localStorage.setItem('mg-uso-caca', JSON.stringify([4, 5, 6, 7, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25])));
 const vistas = new Set();
 const fotoFase = async (jogo, p) => { const k = jogo + '-' + await p.evaluate(() => (document.querySelector('.pedido small')?.textContent ?? document.querySelector('.narra,h2,.tema b')?.textContent ?? 'x').slice(0, 16).replace(/[^\wÀ-ú]+/g, '_')); if (!vistas.has(k) && vistas.size < 60) { vistas.add(k); await foto(p, k); } };
 const clicar = async (p, t) => { const l = bt(p, t); if (await l.count() && await l.isEnabled().catch(() => false)) { await l.click({ timeout: 900 }).catch(() => {}); return true; } return false; };
@@ -53,6 +57,24 @@ const BOT = {
   },
 };
 Object.assign(BOT, {
+  async cacada(p, i) {
+    if (await tem(p, '.busca')) {
+      if (await clicar(p, /^Fotografar$/)) return;
+      if (i === 5) return clicar(p, 'Desisto');
+      const it = await p.locator('.pega').innerText(), f = { 'banana': 'banana', 'copo': 'cup', 'garrafa': 'bottle', 'televis': 'tv', 'controle': 'remote', 'cadeira': 'chair' }, q = Object.keys(f).find(k => it.includes(k));
+      if (FOTOS && q && p.item !== it) { p.item = it; await dorme(300 * i); await p.evaluate(u => window.__cam(u), 'data:image/jpeg;base64,' + readFileSync(`${FOTOS}/${f[q]}.jpg`).toString('base64')); }
+      await fotoFase('busca', p); await dorme(500); return clicar(p, 'É isto aqui');
+    }
+    if (i === 2 && await tem(p, '.fotos button:not(:disabled)') && Math.random() < .3) await p.locator('.fotos button:not(:disabled)').first().click({ timeout: 500 }).catch(() => {});
+    return await clicar(p, 'Próxima caçada') || clicar(p, 'Ver resultado');
+  },
+  async batata(p, i) {
+    if (await clicar(p, 'Estou na linha')) return;
+    // metade pelo sensor de movimento, metade pelo botão
+    const sinal = m => p.evaluate(m => dispatchEvent(new DeviceMotionEvent('devicemotion', { acceleration: { x: m, y: 0, z: 0 }, accelerationIncludingGravity: { x: m, y: 0, z: 9.8 } })), m);
+    if (await tem(p, '.ande')) { if (i % 2) { await sinal(5); return dorme(90 + i * 40); } return p.locator('.passo').dispatchEvent('pointerdown').catch(() => {}); }
+    if (i === 3 && await tem(p, '.pare2')) for (let k = 0; k < 12; k++) { await sinal(4); await dorme(60); }
+  },
   async bomba(p, i) { if (await tem(p, '.bombona')) { await dorme(250); return p.locator('.voto').nth(i % 2).click({ timeout: 500 }).catch(() => {}); } },
   async stop(p, i) {
     if (await tem(p, '.stop')) {
@@ -82,7 +104,7 @@ Object.assign(BOT, {
     return await clicar(p, 'Abrir o debate') || clicar(p, /^Continuar$/);
   },
 });
-const NOME = { bomba: 'Bomba', stop: 'Stop', lorota: 'Lorota', testa: 'Na Testa', cidade: 'Cidade Dorme', impostor: 'Impostor', rabisco: 'Rabisco', sintonia: 'Sintonia', cem: 'De 1 a 100', manada: 'Manada', casal: 'Casal Alinhado', relampago: 'Relâmpago' };
+const NOME = { cacada: 'Caçada', batata: 'Batatinha Frita', bomba: 'Bomba', stop: 'Stop', lorota: 'Lorota', testa: 'Na Testa', cidade: 'Cidade Dorme', impostor: 'Impostor', rabisco: 'Rabisco', sintonia: 'Sintonia', cem: 'De 1 a 100', manada: 'Manada', casal: 'Casal Alinhado', relampago: 'Relâmpago' };
 for (const j of quais) {
   const t0 = Date.now();
   try {
