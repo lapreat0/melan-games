@@ -1,0 +1,12 @@
+.gradle/
+.kotlin/
+build/
+local.properties
+*.jks
+*.keystore
+*.p12
+*.b64
+# copiados pelo CI a partir de dist/ e public/
+app/src/main/assets/www/
+app/src/main/res/drawable-nodpi/icone_mask.png
+app/src/main/res/mipmap-xxxhdpi/icone.png

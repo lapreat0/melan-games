@@ -201,13 +201,71 @@ def j_relampago():
     placa([(.25,1.5),(-.85,-.15),(-.12,-.15),(-.42,-1.5),(.88,.35),(.12,.35),(.62,1.5)],.2,mat('#ffd23d',.2),.1,(0,0,0),(90,0,8))
     for p,s in [((-1.05,0,.85),.2),((1.15,.1,-.55),.16),((-.95,-.1,-.95),.13),((1.05,0,1.05),.12)]:
         placa([(s*(2 if i%2==0 else .7)*math.sin(R(i*45)),s*(2 if i%2==0 else .7)*math.cos(R(i*45))) for i in range(8)],.05,mat('#fff3dc'),.03,p)
-def fatia():
-    def meio(r): return [(r*math.cos(R(180+i*180/40)),r*math.sin(R(180+i*180/40))) for i in range(41)]
-    placa(meio(1.5),.3,mat('#1f8a45'),.06,(0,.02,.55)); placa(meio(1.34),.33,mat('#f3f7d4'),.06,(0,0,.57)); placa(meio(1.2),.36,mat('#ff4b57'),.06,(0,0,.59))
-    k=mat(PRETO,.15,sss=0)
-    for x,z in [(-.62,.22),(.62,.22),(0,-.12),(-.4,-.38),(.4,-.38)]: esf((x,-.44,z),.115,k,(.75,.5,1.25))
-def logo(): fatia()
-def icone(): fatia()
+def semente(x,z,rot,y=-.5,e=1):
+    k=mat('#3b0a18',.15,sss=0); o=esf((x,y,z),.13*e,k,(.8,.5,1.25),(0,rot,0))
+    for v in o.data.vertices:
+        if v.co.z>0: f=1-.75*(v.co.z/(.13*e))**1.5; v.co.x*=f; v.co.y*=f
+def logo():
+    # a sacola de melancia da marca
+    def meio(r,f=.94): return [(-r,.12),(-r,0)]+[(-r*math.cos(R(i*180/48)),-r*f*math.sin(R(i*180/48))) for i in range(1,48)]+[(r,0),(r,.12)]
+    placa(meio(1.42),.34,mat('#0e6a43'),.09,(0,.02,.2)); placa(meio(1.2),.4,mat('#ddf3c8'),.05,(0,0,.215)); placa(meio(1.05),.45,mat('#ff365b'),.05,(0,0,.23))
+    v=mat('#0e6a43'); n=24
+    tubo([(-.55,0,.25),(-.55,0,.55)]+[(-.55*math.cos(R(i*180/n)),0,.8+.55*math.sin(R(i*180/n))) for i in range(n+1)]+[(.55,0,.55),(.55,0,.25)],.125,v)
+    for x,z,r in [(-.52,-.06,16),(0,-.06,0),(.52,-.06,-16),(-.26,-.5,10),(.26,-.5,-10)]: semente(x,z,r)
+def grupo(ps,rot,loc=(0,0,0),esc=1):
+    e=bpy.data.objects.new('e',None); bpy.context.collection.objects.link(e)
+    for p in ps: p.parent=e
+    e.rotation_euler=[R(a) for a in rot]; e.location=loc; e.scale=(esc,)*3; return e
+ACO=lambda: mat('#39424a',.28,.85,0)
+PRT=lambda: mat('#171b1e',.5,.1,0)
+VRD=lambda: mat('#0e6a43',.45,0,0)
+def pecas_pistola():
+    a,k,v=ACO(),PRT(),VRD(); ps=[cubo((0,.45,.16),(.36,2.1,.36),a,bis=.06),cubo((0,.4,-.1),(.32,1.9,.2),k,bis=.05),cubo((0,-.42,-.68),(.33,.52,1.15),k,(-15,0,0),.09),cubo((0,-.42,-.62),(.36,.36,.7),v,(-15,0,0),.06),toro((0,.12,-.36),.21,.045,k,(0,90,0)),cubo((0,.1,-.32),(.07,.08,.24),a,(18,0,0),.03),cil((0,1.52,.18),.1,.12,mat('#0a0c0d',.4),(90,0,0),bis=.01),cubo((0,1.36,.38),(.06,.1,.1),mat('#ff365b',.3,emi=1.5),bis=.02)]
+    ps+=[cubo((l*.09,-.5,.38),(.07,.1,.1),k,bis=.02) for l in (-1,1)]+[cubo((l*.182,-.35+i*.09,.16),(.02,.035,.26),k,bis=.008) for l in (-1,1) for i in range(5)]
+    return ps
+def arma_pistola(): grupo(pecas_pistola(),(14,0,17),(.05,-.1,.05),1.02)
+def arma_fuzil():
+    a,k,v=ACO(),PRT(),VRD()
+    grupo([cubo((0,0,0),(.34,1.5,.42),k,bis=.07),cubo((0,1.25,.04),(.3,1.15,.3),v,bis=.07),cil((0,2.25,.06),.075,1.1,a,(90,0,0),bis=.01),cil((0,2.85,.06),.12,.3,k,(90,0,0),bis=.03),cubo((0,.35,-.62),(.22,.42,.95),k,(14,0,0),.07),cubo((0,-.5,-.5),(.24,.32,.75),k,(-18,0,0),.08),cubo((0,-1.05,-.05),(.24,.85,.42),v,bis=.1),cubo((0,.15,.3),(.13,1.1,.1),a,bis=.02),cil((0,.05,.5),.2,.5,k,(90,0,0),bis=.03),cil((0,-.21,.5),.16,.02,mat('#ff365b',.1,emi=1.2),(90,0,0),bis=0),cubo((0,1.72,.32),(.06,.1,.3),k,bis=.02)],(13,0,16),(.12,.1,-.05),.86)
+def arma_sniper():
+    a,k,v=ACO(),PRT(),VRD()
+    grupo([cubo((0,-.1,-.02),(.3,2.0,.36),v,bis=.1),cil((0,2.0,.1),.07,2.6,a,(90,0,0),bis=.01),cil((0,3.3,.1),.12,.36,k,(90,0,0),bis=.03),cubo((0,-1.2,-.12),(.27,.8,.52),v,bis=.12),cubo((0,.35,-.35),(.2,.42,.4),k,bis=.06),cubo((0,-.55,-.42),(.22,.3,.6),k,(-20,0,0),.08),cil((0,.05,.5),.14,1.2,k,(90,0,0),bis=.02),cil((0,.72,.5),.22,.36,k,(90,0,0),.17,bis=.03),cil((0,-.62,.5),.2,.28,k,(90,0,0),bis=.03),cil((0,-.77,.5),.16,.02,mat('#ff365b',.08,emi=1.4),(90,0,0),bis=0),cubo((0,.3,.27),(.1,.12,.24),a,bis=.02),cubo((0,-.3,.27),(.1,.12,.24),a,bis=.02),cil((.24,-.35,.08),.04,.3,a,(0,90,0),bis=.01),esf((.42,-.35,.08),.085,k)],(12,0,15),(.1,.05,-.1),.8)
+def j_tiro():
+    e=grupo(pecas_pistola(),(0,0,90),(.62,0,-.1),1.12); e.rotation_euler=(R(4),R(-12),R(78))
+    def est(n,r1,r2,c,p):
+        placa([((r1 if i%2==0 else r2)*math.sin(R(i*180/n)),(r1 if i%2==0 else r2)*math.cos(R(i*180/n))) for i in range(2*n)],.05,mat(c,.4,emi=.35),.02,p)
+    est(9,.78,.42,'#ff365b',(-1.28,.1,.42)); est(8,.5,.25,'#ffe27a',(-1.28,-.02,.42)); est(7,.24,.12,'#ffffff',(-1.28,-.14,.42))
+def j_stop():
+    oct=lambda r:[(r*math.cos(R(22.5+45*i)),r*math.sin(R(22.5+45*i))) for i in range(8)]
+    placa(oct(1.42),.16,mat('#ffffff'),.08,(0,0,.1)); placa(oct(1.24),.2,mat('#ff365b'),.05,(0,0,.1))
+    letra('STOP',(0,-.27,.1),.82,mat('#ffffff',.3)); cil((0,.12,-1.4),.09,1.1,mat('#0e6a43'))
+def j_bomba():
+    esf((0,0,-.25),1.1,mat('#2b1a22',.18)); cil((.5,0,.72),.3,.28,mat('#4a3340',.3),(0,30,0),bis=.05)
+    tubo([(.56,0,.82),(.72,0,1.12),(1.0,0,1.2),(1.2,0,1.02)],.06,mat('#e8c79a',.7))
+    w=mat('#ffffff',.2,emi=.3); k=mat('#15060b',.1,sss=0)
+    for l in (-1,1): esf((l*.36,-1.0,-.1),.24,w,(1,.5,1.15)); esf((l*.33,-1.115,-.1),.11,k,(1,.5,1.1)); cubo((l*.38,-1.08,.24),(.44,.1,.1),mat('#ff365b'),(0,l*20,0),.04)
+    tubo([(.26*math.cos(R(20+i*17.5)),-1.06,-.72+.17*math.sin(R(20+i*17.5))) for i in range(9)],.045,w)
+    for n,r,c,y in [(8,.42,'#ff365b',0),(7,.27,'#ffe27a',-.1)]: placa([((r if i%2==0 else r*.5)*math.sin(R(i*180/n)),(r if i%2==0 else r*.5)*math.cos(R(i*180/n))) for i in range(2*n)],.04,mat(c,.4,emi=.6),.02,(1.24,y,1.0))
+def j_lorota():
+    esf((-.2,0,-.05),1.05,mat('#ffcf5a',.4)); k=mat(PRETO,.12,sss=0); w=mat('#ffffff',.2,emi=.6)
+    for l in (-1,1): esf((-.2+l*.36,-1.0,.22),.12,k,(1,.55,1.25)); esf((-.16+l*.36,-1.065,.28),.037,w); tubo([(-.2+l*.36-.17,-.98,.5+l*.05),(-.2+l*.36,-1.0,.57+l*.05),(-.2+l*.36+.17,-.98,.5+l*.05)],.032,k)
+    cil((.42,-1.45,.05),.15,1.7,mat('#ff9a5c',.4),(62,0,52),.12,bis=.05); esf((1.06,-1.95,.44),.17,mat('#ff365b'))
+    tubo([(-.45,-.97,-.42),(-.3,-1.0,-.5),(-.1,-1.0,-.5),(.12,-.93,-.36)],.04,k)
+    tubo([(-.3,0,.95),(-.3,0,1.15),(-.2,0,1.3)],.055,mat('#0e6a43')); folha((.1,0,1.28),(0,70,0),'#0e6a43')
+def j_testa():
+    esf((0,0,-.35),1.05,mat('#ff8fa6',.4)); k=mat(PRETO,.12,sss=0); w=mat('#ffffff',.2,emi=.6)
+    for l in (-1,1): esf((l*.36,-1.0,-.42),.12,k,(1,.55,1.25)); esf((l*.36+.04,-1.065,-.36),.037,w); esf((l*.62,-.86,-.62),.1,mat('#ff365b',.6),(1,.35,.65)); esf((l*.98,-.62,.42),.24,mat('#ff8fa6',.4),(1,.8,1))
+    esf((0,-1.02,-.72),.13,k,(1,.5,.9))
+    cubo((0,-.86,.62),(1.75,.16,1.0),mat('#3b0a18',.3),(-10,0,0),.07); cubo((0,-.95,.62),(1.58,.06,.84),mat('#ddf3c8',.4,emi=.15),(-10,0,0),.03); letra('?',(0,-.99,.62),.85,mat('#ff365b',.3),(80,0,0))
+def j_cidade():
+    def casa(x,y,h,l,c,t):
+        cubo((x,y,-1.25+h/2),(l,.6,h),mat(c,.5),bis=.05); cil((x,y,-1.25+h+.2),l*.82,.44,mat(t,.5),(0,0,45),.05,bis=.02,v=4)
+        for a in (-.2,.2): cubo((x+a*l,y-.31,-1.25+h*.62),(.17*l+.04,.04,.24),mat('#ffe27a',.4,emi=1.6),bis=.02)
+    casa(-.95,.1,.9,.85,'#ddf3c8','#0e6a43'); casa(0,-.15,.66,.9,'#ff8fa6','#3b0a18'); casa(.95,.1,1.05,.8,'#ffffff','#ff365b')
+    esf((.05,.6,.62),.8,mat('#ffe27a',.45,emi=.12)); k=mat(PRETO,.2,sss=0)
+    for l in (-1,1): tubo([(.05+l*.28-.13,-.17,.62),(.05+l*.28,-.2,.54),(.05+l*.28+.13,-.17,.62)],.03,k)
+    esf((.05,-.2,.34),.07,k,(1,.5,1)); m=mat('#ff365b',.5); cil((-.02,.6,1.36),.62,.75,m,(0,-14,0),.12,bis=.05); toro((.07,.6,1.08),.6,.13,mat('#ffffff',.8),(0,-14,0)); esf((-.12,.55,1.78),.17,mat('#ffffff',.8))
+
 def arma_garrafa():
     g=garrafa(); g.rotation_euler=(R(-74),0,R(9)); g.scale=(1,1,1); rolha((-.27,1.86,.55),(-74,0,9))
 def arma_agua():
@@ -218,7 +276,7 @@ def arma_agua():
     for p in ps: p.parent=e
     e.rotation_euler=(R(20),0,R(20)); e.location=(.1,0,-.05)
 
-ARMAS=('arma_garrafa','arma_agua')
+ARMAS=('arma_garrafa','arma_agua','arma_pistola','arma_fuzil','arma_sniper')
 def render(nome,f):
     limpar(); sc=bpy.context.scene; f()
     sc.render.engine='CYCLES'
@@ -231,7 +289,7 @@ def render(nome,f):
         sc.cycles.device='GPU'
     sc.cycles.samples=96; sc.cycles.use_denoising=True; sc.render.film_transparent=True
     sc.view_settings.view_transform='Standard'; sc.view_settings.look='None'
-    sc.render.resolution_x=sc.render.resolution_y=1024 if nome in('logo','icone')+ARMAS else 768
+    sc.render.resolution_x=sc.render.resolution_y=1024 if nome in ('logo',)+ARMAS else 768
     w=bpy.data.worlds.new('w'); sc.world=w; w.use_nodes=True; w.node_tree.nodes['Background'].inputs[0].default_value=(1,.95,.9,1); w.node_tree.nodes['Background'].inputs[1].default_value=.42
     arma=nome in ARMAS
     def luz(p,e,t,c):
@@ -241,7 +299,10 @@ def render(nome,f):
     cam=bpy.data.cameras.new('c'); co=bpy.data.objects.new('c',cam); bpy.context.collection.objects.link(co); sc.camera=co
     if arma: pos,alvo,cam.lens=(-.95,-4.3,1.75),(-.1,.3,.12),52
     else: pos,alvo,cam.lens=(0,-9,1.7),(0,0,.12),85
-    if nome in('logo','icone'): alvo=(0,0,-.12); cam.lens=88
+    if nome=='logo': alvo=(0,0,.1); cam.lens=80
+    if nome in ('j_cidade','j_stop','j_lorota','j_testa','j_tiro','j_bomba'): cam.lens=74
+    if nome=='j_lorota': alvo=(.2,0,.12)
+    if nome=='j_cidade': alvo=(0,0,.25)
     if nome=='j_rolha': alvo=(.15,0,.35); cam.lens=74
     if nome=='j_relampago': cam.lens=76
     if nome=='j_casal': alvo=(0,0,.3); cam.lens=80

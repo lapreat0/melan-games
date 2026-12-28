@@ -31,12 +31,15 @@ for (const luz of ['normal', 'fraca', 'amarela']) for (const esc of [1.3, .6, .3
   if (t.includes(q)) ok++; else ruins.push(`${q}/${luz}/${esc}=${t}`);
 }
 relatar('reconhece quem está na mira', ok / n > .8, `${ok}/${n} ${ruins.join(', ')}`);
+await bt(h, '2×').count(); await h.evaluate(() => window.__cam('data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')); await dorme(900); await h.locator('[aria-label^="Trocar arma"]').click(); await dorme(250); await foto(h, 'tiro-arsenal'); relatar('cinco armas', await h.locator('.arsenal button').count() === 5);
+for (const [k, nome] of [['fuzil', 'Fuzil'], ['sniper', 'Sniper']]) { await h.locator('.arsenal button', { hasText: nome }).click(); await dorme(500); await h.locator('.gatilho').click(); await dorme(40); await foto(h, 'tiro-' + k); if (k === 'sniper') { await bt(h, '3×').click(); await dorme(200); await foto(h, 'tiro-luneta'); } await h.locator('[aria-label^="Trocar arma"]').click(); }
+await h.locator('.arsenal button').first().click();
 await cam(h, 'Beto', .8); await dorme(600); await foto(h, 'tiro-mira');
 await h.locator('.gatilho').click(); await dorme(60); await foto(h, 'tiro-disparo'); await dorme(200);
-relatar('dano chega no alvo', await por.Beto.locator('.hv .barra i').evaluate(e => e.style.width) === '66%', await por.Beto.locator('.hv .barra i').evaluate(e => e.style.width));
-for (let i = 0; i < 2; i++) { await dorme(900); await h.locator('.gatilho').click(); }
+relatar('dano chega no alvo', await por.Beto.locator('.hv .barra i').evaluate(e => e.style.width) === '75%', await por.Beto.locator('.hv .barra i').evaluate(e => e.style.width));
+for (let i = 0; i < 3; i++) { await dorme(500); await h.locator('.gatilho').click(); }
 await por.Beto.locator('.morto').waitFor({ timeout: 3000 }); await dorme(400); await foto(por.Beto, 'tiro-morto'); await foto(h, 'tiro-abate');
-relatar('três rolhadas derrubam', (await h.locator('.abt').innerText()).startsWith('1'));
+relatar('quatro tiros derrubam', (await h.locator('.abt').innerText()).startsWith('1'));
 await h.evaluate(() => window.__cam('data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7')); await dorme(900);
 relatar('mirar no vazio não acusa ninguém', !await tem(h, '.lock'));
 await ate(async () => !(await tem(por.Beto, '.morto')), 10000, 'Beto voltar'); relatar('volta depois do castigo', true);

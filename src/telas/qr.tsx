@@ -7,7 +7,7 @@ export function QR({ txt }: { txt: string }) {
   const n = q.getModuleCount();
   let d = '';
   for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += `M${x} ${y}h1v1h-1z`;
-  return <div class="qr"><svg viewBox={`-2 -2 ${n + 4} ${n + 4}`} role="img" aria-label="QR Code"><path d={d} fill="#15211d" shape-rendering="crispEdges" /></svg></div>;
+  return <div class="qr"><svg viewBox={`-2 -2 ${n + 4} ${n + 4}`} role="img" aria-label="QR Code"><path d={d} fill="#3b0a18" shape-rendering="crispEdges" /></svg></div>;
 }
 export function Leitor({ achou }: { achou: (t: string) => void }) {
   const v = useRef<HTMLVideoElement>(null), f = useRef(achou), [erro, se] = useState('');

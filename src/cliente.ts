@@ -1,7 +1,7 @@
 /* Estado do app em cada celular (anfitrião ou convidado). */
 import { useEffect, useReducer } from 'preact/hooks';
 import type { Envelope } from './tipos';
-import { Anfitriao, esquecerSala } from './anfitriao';
+import { Anfitriao, esquecerSala, PROTO } from './anfitriao';
 import { abrirSala, entrarSala, novoCodigo, type Elo } from './rede';
 import { som, vibrar } from './som';
 
@@ -43,6 +43,7 @@ function receber(m: any) {
     mudou();
   } else if (m.t === 'fx') fxOuvintes.forEach(f => f(m.d));
   else if (m.t === 'tchau') { sairDaSala(); avisar('O anfitrião fechou a sala.'); }
+  else if (m.t === 'velha') { sairDaSala(); avisar('Este celular e o do anfitrião estão com versões diferentes do jogo. Atualize os dois e tente de novo.'); }
   else if (m.t === 'cheia') { sairDaSala(); avisar('A sala já tem 12 pessoas.'); }
 }
 export function agir(a: any) { if (app.dono) app.dono.acao(perfil.id, a); else app.elo?.enviar({ t: 'a', a }); }
@@ -62,7 +63,7 @@ function ligarConvidado(e: Elo) {
   app.elo = e; app.tela = 'sala'; app.caiu = false;
   e.aoReceber = receber;
   e.aoFechar = () => { if (app.elo === e) { app.caiu = true; mudou(); if (!app.viaQR) religar(); } };
-  e.enviar({ t: 'oi', ...perfil });
+  e.enviar({ t: 'oi', p: PROTO, ...perfil });
   manterAcordado(); mudou();
 }
 export async function entrarPorCodigo(codigo: string) {

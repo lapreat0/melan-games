@@ -78,7 +78,7 @@ export function Moldura({ nome, r, n, children, cl = '' }: { nome: string; r?: n
   </div>;
 }
 export function Confete({ n = 46 }: { n?: number }) {
-  const [p] = useState(() => Array.from({ length: n }, (_, i) => ({ l: Math.random() * 100, d: Math.random() * .9, t: 2 + Math.random() * 1.8, r: Math.random() * 720 - 360, c: ['#ff4b57', '#ffc22e', '#3f6bff', '#2ec4b6', '#ff8fb8', '#fff3dc'][i % 6], x: Math.random() * 120 - 60 })));
+  const [p] = useState(() => Array.from({ length: n }, (_, i) => ({ l: Math.random() * 100, d: Math.random() * .9, t: 2 + Math.random() * 1.8, r: Math.random() * 720 - 360, c: ['#ff365b', '#ffe27a', '#0e5a3a', '#7fcf8f', '#ffb3c1', '#ddf3c8'][i % 6], x: Math.random() * 120 - 60 })));
   return <div class="confete" aria-hidden="true">{p.map((q, i) => <i key={i} style={{ left: q.l + '%', background: q.c, animationDelay: q.d + 's', animationDuration: q.t + 's', '--r': q.r + 'deg', '--x': q.x + 'px' }} />)}</div>;
 }
 export const festa = () => { som('vitoria'); vibrar([60, 40, 60, 40, 160]); };

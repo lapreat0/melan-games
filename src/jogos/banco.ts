@@ -67,3 +67,28 @@ export const DO_PAR: [string, string[]][] = [
   ['Em uma viagem, {x} é…', ['Quem planeja tudo', 'Quem só aparece', 'Quem fotografa', 'Quem reclama']], ['O que {x} notou primeiro em você?', ['Sorriso', 'Olhos', 'Corpo', 'O papo']], ['Qual destes {x} levaria para a ilha?', ['Celular', 'Você', 'Comida', 'O pet']],
   ['Numa viagem de carro, {x}…', ['É DJ', 'Dorme', 'Reclama da direção', 'Come tudo']],
 ];
+
+/** Categorias da Bomba: resposta rápida, em voz alta */
+export const BOMBA = [
+  'Frutas', 'Marcas de carro', 'Coisas que têm na cozinha', 'Times de futebol', 'Capitais do Brasil', 'Animais de fazenda', 'Sabores de pizza', 'Cantores sertanejos', 'Coisas geladas', 'Coisas que se leva para a praia',
+  'Super-heróis', 'Países da América', 'Coisas verdes', 'Nomes com a letra M', 'Partes do corpo', 'Filmes da Disney', 'Profissões', 'Bebidas', 'Coisas que fazem barulho', 'Motivos de briga de casal',
+  'Doces brasileiros', 'Coisas que voam', 'Marcas de roupa', 'Coisas para fazer no réveillon', 'Aplicativos de celular', 'Comidas de churrasco', 'Personagens da Turma da Mônica', 'Coisas que você acha no banheiro', 'Esportes', 'Instrumentos musicais',
+  'Músicas de Ano-Novo ou Carnaval', 'Coisas que fedem', 'Palavras que terminam em ÃO', 'Coisas redondas', 'Desculpas para chegar atrasado', 'Novelas', 'Séries', 'Coisas que custam mais de mil reais', 'Praias do Brasil', 'Coisas que se pede por delivery',
+];
+export const STOP_CATS = ['Nome de pessoa', 'Animal', 'Comida ou bebida', 'Cidade, estado ou país', 'Objeto', 'Profissão', 'Filme, série ou novela', 'Famoso', 'Marca', 'Minha sogra é…', 'Tem na praia', 'Motivo para terminar', 'Presente ruim', 'Parte do corpo', 'Cor', 'Desculpa para faltar', 'Palavrão leve ou xingamento fofo', 'Fruta ou legume'];
+export const STOP_LETRAS = [...'AABBCCDEFGIJLMMNOPPRSSTTV'];
+/** Na Testa: fáceis de descrever e de imitar */
+export const TESTA = [
+  'Tubarão', 'Pinguim', 'Papai Noel', 'Garçom', 'Bebê', 'Goleiro', 'Zumbi', 'Macaco', 'Noiva', 'Dentista', 'Fogos de artifício', 'Andar de bicicleta', 'Escovar os dentes', 'Tirar selfie', 'Churrasqueiro', 'Lutador de boxe', 'Bailarina', 'Motoboy', 'Galinha', 'Elefante',
+  'Violão', 'Bateria', 'Surfista', 'Pescador', 'Pular corda', 'Trocar fralda', 'Espirro', 'Ressaca', 'Karaokê', 'Vampiro', 'Robô', 'Cobra', 'Canguru', 'Astronauta', 'Pilotar moto', 'Passar aspirador', 'Assistir filme triste', 'Fazer brigadeiro', 'Abrir espumante', 'Pular sete ondas',
+  'Limpar o vidro', 'Montanha-russa', 'Academia', 'Barata', 'Mosquito', 'Sereia', 'Caranguejo', 'Mágico', 'Carteiro', 'Múmia', 'Tênis de mesa', 'Fazer a barba', 'Passar maquiagem', 'Perder a chave', 'Pegar ônibus cheio', 'Pisar no Lego', 'Banho gelado', 'Empinar pipa', 'Capoeira', 'Frevo',
+  'Air fryer', 'Ventilador', 'Selva', 'Piscina', 'Controle remoto', 'Guarda-chuva', 'Pizza', 'Miojo', 'Pipoca', 'Sorvete derretendo', 'Homem-Aranha', 'Batman', 'Harry Potter', 'Shrek', 'Titanic', 'Rei Leão', 'Chaves', 'Pica-Pau', 'Mônica', 'King Kong',
+  'Pênalti', 'Cambalhota', 'Massagem', 'Pedido de casamento', 'Contagem regressiva', 'Amigo secreto', 'Uva-passa', 'Dormir de conchinha', 'Rede', 'Picanha',
+];
+/** Narração do Cidade Dorme. {v} é a vítima. */
+export const NARRA = {
+  noite: ['A cidade dorme. Alguém, nem tanto.', 'Mais uma noite silenciosa. Silenciosa demais.', 'As luzes se apagam. Escolham em segredo.', 'A lua subiu e o vento parou. Tem gente acordada nessa casa.'],
+  morte: ['{v} saiu para pegar um copo d’água e nunca mais voltou.', 'Encontraram {v} abraçado com o último pedaço de pavê. Foi o pavê errado.', '{v} ouviu um barulho no quintal e resolveu ir ver sozinho. Clássico.', 'Acharam só os chinelos de {v} na beira da piscina.', '{v} disse "já volto" ontem à noite. Não voltou.', 'O karaokê ficou mudo no meio da música de {v}. Para sempre.'],
+  salvo: ['Alguém tentou, mas o anjo estava de plantão. Todo mundo acordou vivo.', 'Teve grito, teve correria, e não teve vítima. Agradeçam ao anjo.', 'O assassino errou a porta. Ou alguém trancou por dentro.'],
+  nada: ['Por incrível que pareça, ninguém morreu. O assassino pegou no sono.'],
+};

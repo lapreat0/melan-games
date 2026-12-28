@@ -1,0 +1,122 @@
+name: APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: apk
+  cancel-in-progress: false
+
+jobs:
+  apk:
+    # só a main publica
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Conferir os secrets
+        env:
+          CHAVE: ${{ secrets.MELAN_KEYSTORE_B64 }}
+          SENHA: ${{ secrets.MELAN_KEYSTORE_SENHA }}
+        run: |
+          falta=""
+          [ -n "$CHAVE" ] || falta="$falta MELAN_KEYSTORE_B64"
+          [ -n "$SENHA" ] || falta="$falta MELAN_KEYSTORE_SENHA"
+          if [ -n "$falta" ]; then
+            echo "::error title=Falta configurar a assinatura::Cadastre em Settings > Secrets and variables > Actions:$falta"
+            exit 1
+          fi
+
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 9.6.1
+          cache-provider: basic
+
+      - name: Montar o site
+        run: |
+          npm ci
+          npm run build
+
+      - name: Copiar o site e os ícones para o app
+        run: |
+          app=android/app/src/main
+          rm -rf "$app/assets/www"
+          mkdir -p "$app/assets/www" "$app/res/drawable-nodpi" "$app/res/mipmap-xxxhdpi"
+          cp -R dist/. "$app/assets/www/"
+          rm -rf "$app/assets/www/.git"
+          cp public/icone-mask.png "$app/res/drawable-nodpi/icone_mask.png"
+          cp public/icone-512.png "$app/res/mipmap-xxxhdpi/icone.png"
+          test -s "$app/assets/www/index.html"
+
+      - name: Preparar a chave
+        env:
+          CHAVE: ${{ secrets.MELAN_KEYSTORE_B64 }}
+          SENHA: ${{ secrets.MELAN_KEYSTORE_SENHA }}
+        run: |
+          umask 077
+          if ! printf '%s' "$CHAVE" | base64 -di > "$RUNNER_TEMP/melan.jks"; then
+            echo "::error::MELAN_KEYSTORE_B64 não é um base64 válido."
+            exit 1
+          fi
+          if ! keytool -list -keystore "$RUNNER_TEMP/melan.jks" -storepass:env SENHA -alias melan > /dev/null 2>&1; then
+            echo "::error::Não abri a chave: confira a senha (MELAN_KEYSTORE_SENHA) e se o alias é 'melan'."
+            exit 1
+          fi
+
+      - name: Montar o APK
+        env:
+          MELAN_KEYSTORE_ARQUIVO: ${{ runner.temp }}/melan.jks
+          MELAN_KEYSTORE_SENHA: ${{ secrets.MELAN_KEYSTORE_SENHA }}
+          VERSAO_CODIGO: ${{ github.run_number }}
+        run: |
+          export VERSAO_NOME="$(node -p "require('./package.json').version") ($VERSAO_CODIGO)"
+          gradle -p android :app:assembleRelease --no-daemon --stacktrace
+
+      - name: Conferir assinatura e conteúdo
+        run: |
+          apk=android/app/build/outputs/apk/release/app-release.apk
+          if [ ! -f "$apk" ]; then
+            echo "::error::O APK assinado não foi gerado."
+            ls -R android/app/build/outputs/apk || true
+            exit 1
+          fi
+          ferramentas="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | grep -E '^[0-9.]+$' | sort -V | tail -n 1)"
+          "$ferramentas/apksigner" verify --verbose --print-certs "$apk"
+          unzip -l "$apk" 'assets/www/index.html' 'assets/www/ia/pessoa.tflite'
+          cp "$apk" melan-games.apk
+          ls -lh melan-games.apk
+
+      - name: Publicar na release "app"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          NUMERO: ${{ github.run_number }}
+        run: |
+          notas="Baixe o arquivo **melan-games.apk** no celular Android e abra para instalar. Versão $NUMERO, código $GITHUB_SHA."
+          if gh release view app > /dev/null 2>&1; then
+            gh release upload app melan-games.apk --clobber
+            gh release edit app --title "Melan Games para Android" --notes "$notas" --latest
+          else
+            gh release create app melan-games.apk --target "$GITHUB_SHA" --title "Melan Games para Android" --notes "$notas" --latest
+          fi
+
+      - name: Apagar a chave
+        if: always()
+        run: rm -f "$RUNNER_TEMP/melan.jks"

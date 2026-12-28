@@ -5,7 +5,10 @@ const ouv = new Set<() => void>(), mudou = () => ouv.forEach(f => f());
 export function usePwa() { const [, f] = useReducer((x: number) => x + 1, 0); useEffect(() => { const g = () => f(0); ouv.add(g); return () => { ouv.delete(g); }; }, []); return pwa; }
 addEventListener('beforeinstallprompt', (e: any) => { e.preventDefault(); pwa.pedir = () => { e.prompt(); pwa.pedir = null; mudou(); }; mudou(); });
 addEventListener('appinstalled', () => { pwa.instalado = true; mudou(); });
-if ('serviceWorker' in navigator && import.meta.env.PROD) {
+/** dentro do APK tudo já vem junto */
+export const nativo = !!(window as any).MelanNativo;
+if (nativo) Object.assign(pwa, { estado: 'pronto', instalado: true });
+if (!nativo && 'serviceWorker' in navigator && import.meta.env.PROD) {
   const tinha = !!navigator.serviceWorker.controller;
   navigator.serviceWorker.addEventListener('message', e => {
     if (e.data.t === 'baixando' && !tinha) Object.assign(pwa, { estado: 'baixando', n: e.data.n, de: e.data.de });

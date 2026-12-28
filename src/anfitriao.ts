@@ -3,6 +3,8 @@ import type { Ctx, Envelope, Jogador, Sala } from './tipos';
 import { embaralhar, texto } from './tipos';
 import type { Elo } from './rede';
 import { JOGOS } from './jogos';
+/** muda quando as mensagens ou os jogos mudam: APK antigo e site novo não se misturam */
+export const PROTO = 2;
 
 const CHAVE = 'mg-sala';
 const ler = (k: string) => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch { return null; } };
@@ -36,6 +38,7 @@ export class Anfitriao {
     elo.aoReceber = m => {
       if (m.t === 'ping') return elo.enviar({ t: 'pong' });
       if (m.t === 'oi') {
+        if (m.p !== PROTO) return elo.enviar({ t: 'velha' });
         id = texto(m.id, 40);
         if (!id || id === this.eu.id) return;
         if (!this.sala.js.some(j => j.id === id) && this.sala.js.length >= 12) return elo.enviar({ t: 'cheia' });
@@ -142,7 +145,7 @@ export class Anfitriao {
     let jogo: Envelope['jogo'] = null;
     if (j) {
       const dentro = j.js.includes(id);
-      jogo = { id: j.id, n: j.n, resta: j.s.fim ? Math.max(0, j.s.fim - Date.now()) : null,
+      jogo = { id: j.id, n: j.n, resta: j.s.fim && !j.s.oculto ? Math.max(0, j.s.fim - Date.now()) : null,
         v: dentro ? { ...JOGOS[j.id].ver(j.s, id, this.ctx()), fase: j.s.fase, ids: j.js, pts: j.s.pts, noJogo: j.s.noJogo } : { fase: 'fora', ids: j.js } };
     }
     return { sala: this.sala, jogo };

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { agir, app, avisar, sairDaSala, useApp } from '../cliente';
 import { FICHAS, ficha, type Ficha } from '../catalogo';
 import { criarConvite } from '../rede';
-import { mudo, som, trocarMudo } from '../som';
+import { caixa, mudo, som, trocarCaixa, trocarMudo } from '../som';
+import { compartilhar, podeCompartilhar, SITE } from './instalar';
 import { arte, Av, Bt, contar, eu, Folha, jog, souDono } from '../ui';
 import { Leitor, QR } from './qr';
 import { montarCasais } from '../jogos/casal';
@@ -10,7 +11,7 @@ import { montarCasais } from '../jogos/casal';
 function Convidar({ fechar }: { fechar: () => void }) {
   const a = useApp();
   const [modo, sm] = useState<'codigo' | 'qr'>('codigo'), [conv, sc] = useState<Awaited<ReturnType<typeof criarConvite>> | null>(null), [lendo, sl] = useState(false), [erro, se] = useState(''), usado = useRef(false);
-  const link = location.origin + location.pathname + '#' + a.codigo;
+  const link = SITE + '#' + a.codigo;
   const novo = async () => {
     se(''); sl(false); sc(null); usado.current = false;
     try {
@@ -26,7 +27,7 @@ function Convidar({ fechar }: { fechar: () => void }) {
   return <Folha titulo="Chamar a turma" fechar={fechar}>
     <div class="abas" role="tablist"><button role="tab" aria-selected={modo === 'codigo'} onClick={() => sm('codigo')}>Com internet</button><button role="tab" aria-selected={modo === 'qr'} onClick={() => sm('qr')}>Sem internet</button></div>
     {modo === 'codigo' ? <div class="par"><QR txt={link} /><p class="grande">{a.codigo}</p><p>Aponte a câmera do outro celular para o QR ou digite as 4 letras em "Entrar numa sala".</p>{!a.online && <p class="erro">O código está sem internet agora. Use a aba "Sem internet".</p>}
-      {'share' in navigator && <Bt cl="larg liso" onClick={() => navigator.share({ title: 'Melan Games', url: link }).catch(() => {})}>Mandar o link</Bt>}</div>
+      {podeCompartilhar() && <Bt cl="larg liso" onClick={() => compartilhar(link)}>Mandar o link</Bt>}</div>
       : <div class="par">{erro ? <><p class="erro">{erro}</p><Bt onClick={novo}>Tentar de novo</Bt></> : !conv ? <p class="indo">Preparando…</p> : lendo ? <><h3>2. Leia o QR que apareceu no celular dele</h3><Leitor achou={async t => { if (t.startsWith('MG|R|')) { try { await conv.resposta(t); som('certo'); sl(false); avisar('Conectando…'); setTimeout(() => { if (!usado.current && ref.current === conv) { se('Não conectou. Confira se os dois estão no mesmo Wi-Fi ou hotspot. Se continuar, troque quem é o anfitrião.'); conv.pc.close(); } }, 12000); } catch { se('Esse QR já venceu. Gere outro.'); } } }} /><Bt cl="liso" onClick={() => sl(false)}>Voltar ao meu QR</Bt></>
         : <><h3>1. O convidado lê este QR</h3><QR txt={conv.qr} /><p class="nota">Ele entra em "Entrar numa sala", "Com QR Code". Um convidado por vez.</p><Bt cl="larg" onClick={() => sl(true)}>Ele já leu, agora leio o dele</Bt></>}</div>}
   </Folha>;
@@ -45,7 +46,7 @@ function Pessoa({ id, fechar }: { id: string; fechar: () => void }) {
   const s = app.env!.sala, j = jog(id), meu = id === eu();
   return <Folha titulo={meu ? 'Quem é o seu par?' : j.nome} fechar={fechar}>
     {meu ? <><div class="pares">{s.js.filter(x => x.id !== id).map(x => <button key={x.id} class={j.par === x.id ? 'on' : ''} onClick={() => { som('toque'); agir({ $: 'par', id: j.par === x.id ? null : x.id }); fechar(); }}><Av id={x.id} t={72} />{x.nome}</button>)}</div>
-      {s.js.length < 2 && <p>Quando seu par entrar na sala, ele aparece aqui.</p>}<p class="nota">Vale para o placar dos casais, o Casal Alinhado e a Guerra de Rolha.</p></>
+      {s.js.length < 2 && <p>Quando seu par entrar na sala, ele aparece aqui.</p>}<p class="nota">Vale para o placar dos casais, o Casal Alinhado e a Guerra em Casa.</p></>
       : <>{jog(eu()).par !== id && <Bt cl="larg" onClick={() => { agir({ $: 'par', id }); fechar(); }}>{j.nome} é meu par</Bt>}{souDono() && <Bt cl="larg liso" onClick={() => { agir({ $: 'tirar', id }); fechar(); }}>Tirar da sala</Bt>}</>}
   </Folha>;
 }
@@ -85,7 +86,7 @@ export function Sala() {
     {ab === 'conv' && <Convidar fechar={() => sa('')} />}
     {ab === 'placar' && <Placar fechar={() => sa('')} />}
     {ab.startsWith('p:') && <Pessoa id={ab.slice(2)} fechar={() => sa('')} />}
-    {ab === 'menu' && <Folha titulo="Melan Games" fechar={() => sa('')}>{dono && <Bt cl="larg" onClick={() => sa('conv')}>Chamar a turma</Bt>}<Bt cl="larg claro" onClick={() => { trocarMudo(); sa(''); }}>{mudo ? 'Ligar o som' : 'Desligar o som'}</Bt><Bt cl="larg liso" onClick={() => { if (!dono || confirm('Fechar a sala derruba todo mundo. Fechar mesmo assim?')) sairDaSala(); }}>{dono ? 'Fechar a sala' : 'Sair da sala'}</Bt></Folha>}
+    {ab === 'menu' && <Folha titulo="Melan Games" fechar={() => sa('')}>{dono && <Bt cl="larg" onClick={() => sa('conv')}>Chamar a turma</Bt>}<Bt cl="larg claro" onClick={() => { trocarMudo(); sa(''); }}>{mudo ? 'Ligar o som' : 'Desligar o som'}</Bt>{!mudo && <><Bt cl="larg claro" onClick={() => { trocarCaixa(); sa(''); }}>{caixa() ? 'Tirar a música daqui' : 'Tocar a música neste celular'}</Bt><p class="nota">A música e o narrador saem só do celular de quem criou a sala, para não embolar. Deixe ele perto da turma, ou numa caixinha de som.</p></>}<Bt cl="larg liso" onClick={() => { if (!dono || confirm('Fechar a sala derruba todo mundo. Fechar mesmo assim?')) sairDaSala(); }}>{dono ? 'Fechar a sala' : 'Sair da sala'}</Bt></Folha>}
   </div>;
 }
 export function Resultado() {

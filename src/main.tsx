@@ -1,15 +1,21 @@
 import { render } from 'preact';
+import { useEffect } from 'preact/hooks';
+import { musica } from './som';
 import { useApp } from './cliente';
 import { ficha } from './catalogo';
 import { Inicio, Entrar } from './telas/inicio';
 import { Sala } from './telas/sala';
 import { VISTAS } from './telas/jogos';
 import { Bt, Moldura, souDono } from './ui';
-import { sairDaSala, agir } from './cliente';
+import { sairDaSala, agir, app, mudou, perfil } from './cliente';
 import './estilo.css';
 
+/** trilha de cada jogo; os outros usam a calma */
+const TRILHA: Record<string, string> = { rolha: 'acao', relampago: 'acao', bomba: 'acao', cidade: 'noite' };
 function App() {
-  const a = useApp();
+  const a = useApp(), jg = a.env?.jogo;
+  const faixa = a.tela !== 'sala' || !a.env ? null : !jg || jg.v.fase === 'fim' ? 'sala' : TRILHA[jg.id] ?? 'jogo';
+  useEffect(() => musica(faixa, !!a.dono), [faixa, !!a.dono]);
   let c;
   if (a.tela === 'entrar') c = <Entrar />;
   else if (a.tela !== 'sala') c = <Inicio />;
@@ -26,4 +32,11 @@ function App() {
     {a.tela === 'sala' && a.caiu && <div class="caiu" role="alert"><p><b>Conexão perdida</b>{a.viaQR ? 'Peça para o anfitrião gerar um QR novo e entre de novo. Seus pontos continuam lá.' : 'Voltando sozinho… deixe o app aberto.'}</p><Bt cl="liso" onClick={sairDaSala}>{a.viaQR ? 'Entrar de novo' : 'Sair'}</Bt></div>}
   </>;
 }
+// convite aberto com o app já rodando
+addEventListener('hashchange', () => { if (app.tela === 'inicio' && /^#[A-Z]{4}$/i.test(location.hash) ) { if (perfil.nome) app.tela = 'entrar'; mudou(); } });
+// botão voltar do Android (o APK pergunta antes de sair)
+(window as any).melanVoltar = () => {
+  const x = document.querySelector<HTMLElement>('.folha .x, .camera > header .x, .entrar .topo .nome, .vitrine .topo .nome');
+  x?.click(); return !!x;
+};
 render(<App />, document.getElementById('app')!);

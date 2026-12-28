@@ -4,7 +4,7 @@ const quais = process.argv[2].split(',');
 const b = await navegador(), { ps } = await sala(b, 6), h = ps[0];
 await foto(h, 'sala');
 const vistas = new Set();
-const fotoFase = async (jogo, p) => { const k = jogo + '-' + await p.evaluate(() => (document.querySelector('.pedido small')?.textContent ?? document.querySelector('h2,.tema b')?.textContent ?? 'x').slice(0, 16).replace(/[^\wÀ-ú]+/g, '_')); if (!vistas.has(k) && vistas.size < 60) { vistas.add(k); await foto(p, k); } };
+const fotoFase = async (jogo, p) => { const k = jogo + '-' + await p.evaluate(() => (document.querySelector('.pedido small')?.textContent ?? document.querySelector('.narra,h2,.tema b')?.textContent ?? 'x').slice(0, 16).replace(/[^\wÀ-ú]+/g, '_')); if (!vistas.has(k) && vistas.size < 60) { vistas.add(k); await foto(p, k); } };
 const clicar = async (p, t) => { const l = bt(p, t); if (await l.count() && await l.isEnabled().catch(() => false)) { await l.click({ timeout: 900 }).catch(() => {}); return true; } return false; };
 const escreve = async (p, t) => { const l = p.locator('.escrever input'); if (await l.count()) { await l.fill(t, { timeout: 900 }).catch(() => {}); await p.locator('.escrever .bt').click({ timeout: 900 }).catch(() => {}); return true; } return false; };
 const BOT = {
@@ -52,15 +52,45 @@ const BOT = {
     if (await tem(p, '.simon')) return p.locator('.simon button').nth(i % 4).click({ timeout: 500 }).catch(() => {});
   },
 };
-const NOME = { impostor: 'Impostor', rabisco: 'Rabisco', sintonia: 'Sintonia', cem: 'De 1 a 100', manada: 'Manada', casal: 'Casal Alinhado', relampago: 'Relâmpago' };
+Object.assign(BOT, {
+  async bomba(p, i) { if (await tem(p, '.bombona')) { await dorme(250); return p.locator('.voto').nth(i % 2).click({ timeout: 500 }).catch(() => {}); } },
+  async stop(p, i) {
+    if (await tem(p, '.stop')) {
+      const L = await p.locator('.stop .letra').innerText(), c = p.locator('.stop input');
+      for (let k = 0; k < 6; k++) await c.nth(k).fill(k === 1 && i === 2 ? 'zzz' : L + (k === 0 ? 'ana' : k === 2 ? 'x' + (i % 3) : 'b' + i + k), { timeout: 900 });
+      if (i === 5) { await dorme(1500); await fotoFase('stopform', p); return clicar(p, 'Stop!'); }
+      return dorme(700);
+    }
+    if (await tem(p, '.grupos') && await bt(p, /Próxima categoria|Fechar rodada/).count()) { if (i === 1 && !p.vetou) { p.vetou = 1; await p.locator('.grupos button:not(:disabled)').first().click(); } return await clicar(p, 'Próxima categoria') || clicar(p, 'Fechar rodada'); }
+  },
+  async lorota(p, i) {
+    if (await escreve(p, ['um pão de queijo', 'três jacarés', 'pão de queijo', 'a sogra', 'um fusca azul', 'meia usada'][i])) return;
+    if (await tem(p, '.revela')) return await clicar(p, 'Próximo fato') || clicar(p, 'Ver resultado');
+    if (await tem(p, '.grupos') && !await tem(p, '.grupos .top')) return p.locator('.grupos button:not(:disabled)').nth(i % 3).click();
+  },
+  async testa(p, i) {
+    if (await clicar(p, 'Estou pronto')) return;
+    if (await tem(p, '.testao')) { if (await tem(p, '.testao b')) await fotoFase('testao', p); const z = p.z = (p.z ?? 0) + 1; return p.evaluate(b => dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: 0, beta: b, gamma: b === 90 ? 80 : 5 })), z % 2 ? 90 : z % 4 ? 175 : 5); }
+    if (i === 0 && Math.random() < .3 && await clicar(p, 'Acertou')) return;
+    return clicar(p, 'Continuar');
+  },
+  async cidade(p, i) {
+    if (await tem(p, '.carta')) { if (await tem(p, '.faltam')) return; const r = await p.locator('.carta').boundingBox(); await p.mouse.move(r.x + 100, r.y + 100); await p.mouse.down(); await dorme(420); p.papel = await p.locator('.verso b').innerText(); await fotoFase('papel', p); await p.mouse.up(); return clicar(p, 'Já sei quem eu sou'); }
+    if (await tem(p, '.escura .voto')) { await p.locator('.voto').nth(i % 2).click(); await fotoFase('noite', p); return clicar(p, 'Confirmar'); }
+    if (await clicar(p, 'Quero votar')) return;
+    if (await tem(p, '.voto') && !await tem(p, '.voto.on')) return p.locator('.voto').nth(i % 2).click();
+    return await clicar(p, 'Abrir o debate') || clicar(p, /^Continuar$/);
+  },
+});
+const NOME = { bomba: 'Bomba', stop: 'Stop', lorota: 'Lorota', testa: 'Na Testa', cidade: 'Cidade Dorme', impostor: 'Impostor', rabisco: 'Rabisco', sintonia: 'Sintonia', cem: 'De 1 a 100', manada: 'Manada', casal: 'Casal Alinhado', relampago: 'Relâmpago' };
 for (const j of quais) {
   const t0 = Date.now();
   try {
     await h.locator('.capa', { hasText: NOME[j] }).click(); await dorme(350); await foto(h, 'vitrine-' + j);
-    if (j === 'relampago' && process.argv[3]) await bt(h, process.argv[3]).click();
+    if (process.argv[3]) await bt(h, process.argv[3]).click();
     await bt(h, /^Começar$/).click(); await ate(() => tem(ps[5], '.jogo'), 6000, 'jogo no último celular');
     let parou = false;
-    const max = Date.now() + (j === 'relampago' ? 200000 : 110000);
+    const max = Date.now() + ({ relampago: 200000, bomba: 260000, testa: 480000, stop: 240000 }[j] ?? 150000);
     await Promise.all(ps.map(async (p, i) => { while (!parou && !await fim(p)) { if (Date.now() > max) { parou = true; throw new Error('travou em ' + (await p.locator('main').innerText()).slice(0, 160)); } if (i < 2) await fotoFase(j, p); await BOT[j](p, i).catch(e => { if (!/Timeout|detached|null/.test(e.message)) throw e; }); await dorme(130); } }));
     await dorme(500); await foto(h, j + '-FIM');
     const pts = await Promise.all(ps.map(p => p.locator('.resultado .rank strong').allInnerTexts()));

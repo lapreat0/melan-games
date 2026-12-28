@@ -6,6 +6,7 @@ import { Desenho, Prancheta, type Traco } from './desenho';
 import { Resultado } from './sala';
 import { Relampago } from './relampago';
 import { Rolha } from './rolha';
+import { Bomba, Cidade, Lorota, Stop, Testa } from './novos';
 
 type P = { v: any };
 const nm = (id: string) => id === eu() ? 'Você' : jog(id).nome;
@@ -162,4 +163,4 @@ function Casal({ v }: P) {
     {v.ok[eu()] || !meu ? <Faltam feito={v.ok} fora={app.env!.jogo!.v.ids.filter((i: string) => !v.casais.some((c: string[]) => c.includes(i)))} /> : <Bt cl="larg" onClick={() => agir({ ok: 1 })}>{v.r < v.n - 1 ? 'Próxima' : 'Ver resultado'}</Bt>}
   </Moldura>;
 }
-export const VISTAS: Record<string, (p: P) => any> = { impostor: Impostor, rabisco: Rabisco, sintonia: Sintonia, cem: Cem, manada: Manada, casal: Casal, relampago: Relampago, rolha: Rolha };
+export const VISTAS: Record<string, (p: P) => any> = { impostor: Impostor, rabisco: Rabisco, sintonia: Sintonia, cem: Cem, manada: Manada, casal: Casal, relampago: Relampago, rolha: Rolha, bomba: Bomba, stop: Stop, lorota: Lorota, testa: Testa, cidade: Cidade };

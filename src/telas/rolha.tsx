@@ -68,7 +68,7 @@ function Registrar({ id, fechar, v }: { id: string; fechar: () => void; v: any }
 function Equipe({ v }: { v: any }) {
   const [reg, sr] = useState<string | null>(null), n = Object.keys(v.cores).length, total = v.times.flat().length, { falha } = useIA();
   if (reg) return <Registrar id={reg} v={v} fechar={() => sr(null)} />;
-  return <Moldura nome="Guerra de Rolha">
+  return <Moldura nome="Guerra em Casa">
     <h2 class="gr">Registrem as camisas</h2><p>Toque numa pessoa e aponte a câmera para ela. Basta um celular registrar cada um.</p>
     {falha && <p class="erro">A mira inteligente não carregou neste celular. Abra o app uma vez com internet até aparecer "Pronto para jogar sem internet".</p>}
     <div class={'times' + (v.times.every((t: string[]) => t.length === 1) ? ' solo' : '')}>{v.times.map((t: string[], i: number) => <div key={i}>{t.map(id => <button key={id} onClick={() => { som('toque'); sr(id); }}><Av id={id} t={76} /><span>{id === eu() ? 'Você' : jog(id).nome}</span>{v.cores[id] ? <i class="amostra" style={{ background: corCss(v.cores[id].at(-1)) }} /> : <small>registrar</small>}</button>)}</div>)}</div>
@@ -83,7 +83,7 @@ const tela = (v: HTMLVideoElement, b: { x: number; y: number; w: number; h: numb
 };
 function Guerra({ v }: { v: any }) {
   const cam = useCamera(), { det } = useIA(), r = useResta(), espalha = v.fase === 'espalha';
-  const [arma, sa] = useState<'garrafa' | 'agua'>('garrafa'), [bala, sb] = useState<Record<string, number>>({ garrafa: ARMAS.garrafa.pente, agua: ARMAS.agua.pente }), [rec, sr] = useState(false), [zoom, sz] = useState(1);
+  const arsenal = Object.keys(ARMAS).filter(k => v.arsenal === 'tudo' || !!ARMAS[k].festa === (v.arsenal === 'festa')), [arma, sa] = useState(arsenal[0]), [trocando, stc] = useState(false), [bala, sb] = useState<Record<string, number>>(() => Object.fromEntries(arsenal.map(k => [k, ARMAS[k].pente]))), [rec, sr] = useState(false), [zoom, sz] = useState(1);
   const [lock, sl] = useState<{ id: string | null; meu: boolean; b: any } | null>(null), [tiro, st] = useState(0), [marca, sm] = useState<{ t: string; k: number; c: string } | null>(null), [dor, sd] = useState(0), [porQuem, sq] = useState(''), [menu, sme] = useState(false);
   const ult = useRef<{ a: Alvo; t: number } | null>(null), vR = useRef(v), zR = useRef(zoom), prox = useRef(0), segura = useRef<any>(0), est = useRef({ arma, bala, rec });
   vR.current = v; zR.current = zoom; est.current = { arma, bala, rec };
@@ -123,13 +123,14 @@ function Guerra({ v }: { v: any }) {
     return () => clearInterval(t);
   }, [morto]);
   const recarregar = () => { const e = est.current; if (e.rec || e.bala[e.arma] === ARMAS[e.arma].pente) return; sr(true); som('recarga'); const q = e.arma; setTimeout(() => { sb(b => ({ ...b, [q]: ARMAS[q].pente })); sr(false); som('toque'); }, ARMAS[q].recarga); };
+  const pegar = (k: string) => { stc(false); if (k === arma || est.current.rec) return; sa(k); sz(1); st(0); som('recarga'); prox.current = Date.now() + 350; };
   const atirar = () => {
     const e = est.current, g = ARMAS[e.arma], t = Date.now();
     if (espalha || vR.current.volta !== null || vR.current.fase !== 'guerra' || e.rec || t < prox.current) return;
     if (e.bala[e.arma] <= 0) { som('vazio'); return recarregar(); }
     prox.current = t + g.espera;
     est.current = { ...e, bala: { ...e.bala, [e.arma]: e.bala[e.arma] - 1 } };
-    sb(b => ({ ...b, [e.arma]: b[e.arma] - 1 })); st(x => x + 1); som(e.arma === 'garrafa' ? 'rolha' : 'agua'); vibrar(e.arma === 'garrafa' ? 40 : 12);
+    sb(b => ({ ...b, [e.arma]: b[e.arma] - 1 })); st(x => x + 1); som(e.arma); vibrar(g.auto ? 14 : g.zoom ? 90 : 40);
     let a = ult.current && t - ult.current.t < 260 ? ult.current.a : null;
     if (!a && det && cam.ref.current) try { a = mirar(det, cam.ref.current, zR.current, 'os2'); } catch { a = null; }
     if (!a) return;
@@ -140,7 +141,7 @@ function Guerra({ v }: { v: any }) {
   };
   const soltar = () => { clearInterval(segura.current); segura.current = 0; };
   useEffect(() => soltar, []);
-  const b = bala[arma], g = ARMAS[arma], vida = v.vida[eu()], falta = morto ? Math.max(0, Math.ceil((app.recebidoEm + v.volta - Date.now()) / 1000)) : 0;
+  const b = bala[arma], g = ARMAS[arma], perto = g.zoom ?? 2, luneta = !!g.zoom && zoom > 1, vida = v.vida[eu()], falta = morto ? Math.max(0, Math.ceil((app.recebidoEm + v.volta - Date.now()) / 1000)) : 0;
   const cor = lock ? lock.meu ? 'amigo' : lock.id ? 'mira' : 'duvida' : '';
   return <div class={'camera guerra' + (dor ? ' ferido' : '')}>
     <video ref={cam.ref} playsInline muted style={{ transform: `scale(${zoom})` }} />
@@ -148,17 +149,20 @@ function Guerra({ v }: { v: any }) {
     {!espalha && !morto && <svg class={'cruz ' + cor} viewBox="-50 -50 100 100"><circle r="26" /><path d="M0-40V-16M0 40V16M-40 0H-16M40 0H16" /><circle r="2.500" class="p" /></svg>}
     {dor ? <div key={dor} class="sangue" /> : null}
     {marca && <b key={marca.k} class={'marca ' + marca.c}>{marca.t}</b>}
-    {tiro ? <i key={tiro} class={'proj ' + arma} /> : null}
+    {tiro ? <i key={tiro} class={'proj ' + (g.festa ? arma : 'chumbo')} /> : null}
+    {luneta && !morto && !espalha && <div class="luneta" />}
+    {tiro && !g.festa && !luneta && !morto ? <i key={'f' + tiro} class={'fogo ' + arma} /> : null}
     <header><div class="hv"><Av id={eu()} t={46} /><span class="barra"><i style={{ width: vida + '%' }} class={vida < 35 ? 'baixa' : ''} /></span></div><b class="tempo">{r === null ? '' : `${Math.floor(Math.ceil(r) / 60)}:${String(Math.ceil(r) % 60).padStart(2, '0')}`}</b><button class="abt" onClick={() => sme(true)}>{v.ab[eu()]}<small>{v.ab[eu()] === 1 ? 'abate' : 'abates'}</small></button></header>
     <div class="feed">{v.feed.map((f: any) => <p key={f.k}><Av id={f.a} t={24} />{jog(f.a).nome}<em>{f.cab ? 'na testa de' : 'acertou'}</em><Av id={f.v} t={24} />{jog(f.v).nome}</p>)}</div>
-    {!morto && <img key={arma + tiro} class={'arma ' + arma + (tiro ? ' coice' : '') + (rec ? ' rec' : '')} src={arte('arma_' + arma)} alt="" />}
+    {!morto && !luneta && <img key={arma + tiro} class={'arma ' + arma + (tiro ? ' coice' : '') + (rec ? ' rec' : '')} src={arte('arma_' + arma)} alt="" />}
     {!espalha && !morto && <footer>
-      <div class="lado"><button onClick={() => { sa(arma === 'garrafa' ? 'agua' : 'garrafa'); som('recarga'); }} aria-label="Trocar arma"><img src={arte('arma_' + (arma === 'garrafa' ? 'agua' : 'garrafa'))} alt="" /></button><button onClick={() => sz(zoom === 1 ? 2 : 1)} aria-pressed={zoom > 1}>{zoom === 1 ? '2×' : '1×'}</button>{cam.luz !== null && <button onClick={cam.lanterna} aria-pressed={!!cam.luz}>Luz</button>}</div>
-      <button class="gatilho" aria-label="Atirar" onContextMenu={e => e.preventDefault()} onPointerDown={() => { atirar(); if (arma === 'agua') { soltar(); segura.current = setInterval(atirar, 60); } }} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={soltar}><i /></button>
+      <div class="lado"><button onClick={() => stc(!trocando)} aria-expanded={trocando} aria-label={`Trocar arma. Agora: ${g.nome}`}><img src={arte('arma_' + arma)} alt="" /></button><button onClick={() => sz(zoom === 1 ? perto : 1)} aria-pressed={zoom > 1}>{zoom === 1 ? perto + '×' : '1×'}</button>{cam.luz !== null && <button onClick={cam.lanterna} aria-pressed={!!cam.luz}>Luz</button>}</div>
+      <button class="gatilho" aria-label="Atirar" onContextMenu={e => e.preventDefault()} onPointerDown={() => { atirar(); if (g.auto) { soltar(); segura.current = setInterval(atirar, 25); } }} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={soltar}><i /></button>
       <button class="mun" onClick={recarregar}><b>{rec ? '…' : b}</b><small>{rec ? 'recarregando' : b ? `de ${g.pente}` : 'recarregar'}</small></button>
     </footer>}
+    {trocando && !morto && !espalha && <div class="arsenal">{arsenal.map(k => <button key={k} aria-pressed={k === arma} onClick={() => pegar(k)}><img src={arte('arma_' + k)} alt="" /><b>{ARMAS[k].nome}</b><small>{ARMAS[k].dano} de dano</small></button>)}</div>}
     {espalha && <div class="cobre"><h2 class="gg">Espalhem-se!</h2><b class="num">{r === null ? '' : Math.ceil(r)}</b><p>Mire no corpo e toque no botão. Na testa dói mais.</p></div>}
-    {morto && <div class="cobre morto"><Av id={porQuem || eu()} t={130} cl="pula" /><h2 class="gg">{porQuem ? `Rolhada de ${jog(porQuem).nome}` : 'Você caiu'}</h2><p>Levante a mão e saia de perto. Volta em</p><b class="num">{falta}</b></div>}
+    {morto && <div class="cobre morto"><Av id={porQuem || eu()} t={130} cl="pula" /><h2 class="gg">{porQuem ? `${jog(porQuem).nome} te pegou` : 'Você caiu'}</h2><p>Levante a mão e saia de perto. Volta em</p><b class="num">{falta}</b></div>}
     {cam.erro && <div class="cobre"><p>{cam.erro}</p><Bt onClick={cam.abrir}>Tentar de novo</Bt></div>}
     {!det && !cam.erro && !espalha && <p class="carreg">Carregando a mira…</p>}
     {menu && <Folha titulo="Placar da guerra" fechar={() => sme(false)}><ol class="rank">{[...v.times.flat()].sort((x: string, y: string) => v.ab[y] - v.ab[x]).map((i: string) => <li key={i}><Av id={i} t={40} /><span>{i === eu() ? 'Você' : jog(i).nome}</span><strong>{v.ab[i]}</strong><small>caiu {v.cai[i]}x</small></li>)}</ol>{souDono() && <Bt cl="larg liso" onClick={() => { agir({ $: 'pular' }); sme(false); }}>Encerrar a guerra agora</Bt>}</Folha>}
@@ -169,5 +173,5 @@ export function Rolha({ v }: { v: any }) {
   if (v.fase === 'equipe') return <Equipe v={v} />;
   if (v.fase !== 'fim') return <Guerra v={v} />;
   const soma = (t: string[]) => t.reduce((n, i) => n + v.ab[i], 0), l = [...v.times].sort((a: string[], b: string[]) => soma(b) - soma(a)), emp = l.length > 1 && soma(l[0]) === soma(l[1]);
-  return <Moldura nome="Guerra de Rolha">{!emp && <Confete />}<div class="desfecho">{!emp && l[0].map((i: string) => <Av key={i} id={i} t={92} cl="pula" />)}<div><h2 class="gr">{emp ? 'Guerra empatada' : l[0].map((i: string) => jog(i).nome).join(' e ') + (l[0].length > 1 ? ' venceram' : ' venceu')}</h2><p>{l.filter((t: string[]) => t.length > 1 || soma(t) > 0).map((t: string[]) => `${t.map(i => jog(i).nome).join(' e ')}: ${contar(soma(t), 'abate', 'abates')}`).join('. ')}.</p></div></div><Resultado /></Moldura>;
+  return <Moldura nome="Guerra em Casa">{!emp && <Confete />}<div class="desfecho">{!emp && l[0].map((i: string) => <Av key={i} id={i} t={92} cl="pula" />)}<div><h2 class="gr">{emp ? 'Guerra empatada' : l[0].map((i: string) => jog(i).nome).join(' e ') + (l[0].length > 1 ? ' venceram' : ' venceu')}</h2><p>{l.filter((t: string[]) => t.length > 1 || soma(t) > 0).map((t: string[]) => `${t.map(i => jog(i).nome).join(' e ')}: ${contar(soma(t), 'abate', 'abates')}`).join('. ')}.</p></div></div><Resultado /></Moldura>;
 }

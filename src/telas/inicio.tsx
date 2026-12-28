@@ -3,35 +3,33 @@ import { app, avisar, criarSala, entrarPorCodigo, entrarPorQR, mudou, perfil, sa
 import { esquecerSala, salaSalva } from '../anfitriao';
 import { aceitarConvite } from '../rede';
 import { som } from '../som';
-import { arte, AVATARES, Av, Bt, Folha } from '../ui';
+import { arte, AVATARES, Av, Bt } from '../ui';
 import { Leitor, QR } from './qr';
-import { pwa, usePwa } from '../pwa';
+import { nativo, usePwa } from '../pwa';
+import { Instalar, Marca } from './instalar';
 
 const PROXIMO = 'Toque para trocar de fruta';
 export function Inicio() {
   const [nome, sn] = useState(perfil.nome), [av, sa] = useState(perfil.avatar), [ajuda, sj] = useState(false), [salva, ss] = useState(salaSalva());
   const p = usePwa();
-  const ok = nome.trim().length > 0;
+  const ok = nome.trim().length > 0, convite = /^#([A-Z]{4})$/.exec(location.hash.toUpperCase())?.[1];
   const guardar = () => { perfil.nome = nome.trim(); perfil.avatar = av; salvarPerfil(); };
   return <div class="tela inicio">
-    <h1><img src={arte('logo')} alt="" />Melan<br />Games</h1>
+    <h1 aria-label="Melan Games"><img src={arte('logo')} alt="" /><Marca /><span>games</span></h1>
     <section class="eu">
       <button class="troca" aria-label={PROXIMO} onClick={() => { som('toque'); const n = (av + 1) % 8; sa(n); perfil.avatar = n; salvarPerfil(); }}><Av key={av} a={av} t={132} cl="pula" /></button>
       <div class="pontos" aria-hidden="true">{AVATARES.map((_, i) => <i key={i} class={i === av ? 'on' : ''} />)}</div>
       <input value={nome} maxLength={12} placeholder="Seu nome" aria-label="Seu nome" autocomplete="off" onInput={e => { sn((e.target as HTMLInputElement).value); }} onBlur={guardar} />
     </section>
-    <section class="acoes">
+    <section class="acoes fatia">
+      {convite && <Bt cl="larg" off={!ok} onClick={() => { guardar(); app.tela = 'entrar'; mudou(); }}>Entrar na sala {convite}</Bt>}
       {salva && <Bt cl="larg claro" off={!ok} onClick={() => { guardar(); criarSala(true); }}>Continuar a sala {salva.sala.codigo}</Bt>}
-      <Bt cl="larg" off={!ok} onClick={() => { guardar(); if (salva) { esquecerSala(); ss(null); } criarSala(); }}>Criar sala</Bt>
-      <Bt cl="larg liso" off={!ok} onClick={() => { guardar(); app.tela = 'entrar'; mudou(); }}>Entrar numa sala</Bt>
+      <Bt cl={'larg' + (convite ? ' claro' : '')} off={!ok} onClick={() => { guardar(); if (salva) { esquecerSala(); ss(null); } criarSala(); }}>Criar sala</Bt>
+      {!convite && <Bt cl="larg claro" off={!ok} onClick={() => { guardar(); app.tela = 'entrar'; mudou(); }}>Entrar numa sala</Bt>}
+      {!(nativo || (p.instalado && p.estado === 'pronto')) && <button class={'selo ' + p.estado} onClick={() => sj(true)}>{p.estado === 'baixando' ? `Guardando no celular… ${Math.round(p.n / p.de * 100)}%` : p.instalado ? 'Preparando para jogar sem internet' : 'Instalar no celular'}</button>}
+      {(nativo || (p.instalado && p.estado === 'pronto')) && <p class="selo pronto">Pronto para jogar sem internet</p>}
     </section>
-    <button class={'selo ' + p.estado} onClick={() => sj(true)}>{p.estado === 'pronto' ? (p.instalado ? 'Pronto para jogar sem internet' : 'Pronto sem internet. Instalar?') : p.estado === 'baixando' ? `Guardando no celular… ${Math.round(p.n / p.de * 100)}%` : 'Instalar no celular'}</button>
-    {ajuda && <Folha titulo="Instalar no celular" fechar={() => sj(false)}>
-      {pwa.pedir && <Bt cl="larg" onClick={() => pwa.pedir?.()}>Instalar agora</Bt>}
-      <h3>iPhone</h3><p>Abra este link no Safari, toque em Compartilhar e depois em <b>Adicionar à Tela de Início</b>.</p>
-      <h3>Android</h3><p>Abra no Chrome, toque nos três pontinhos e em <b>Instalar app</b>.</p>
-      <p class="nota">Depois de instalar, abra pelo ícone uma vez ainda com internet e espere aparecer "Pronto para jogar sem internet". Dali em diante funciona até no meio do mato.</p>
-    </Folha>}
+    {ajuda && <Instalar fechar={() => sj(false)} />}
   </div>;
 }
 export function Entrar() {

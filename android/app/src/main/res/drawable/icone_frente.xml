@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- O recorte de 12% faz a área segura do ícone "maskable" (80%) caber na área segura do ícone adaptativo (66 de 108dp). -->
+<inset xmlns:android="http://schemas.android.com/apk/res/android"
+    android:drawable="@drawable/icone_mask"
+    android:inset="12%" />
