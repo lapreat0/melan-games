@@ -151,10 +151,9 @@ function Guerra({ v }: { v: any }) {
     {marca && <b key={marca.k} class={'marca ' + marca.c}>{marca.t}</b>}
     {tiro ? <i key={tiro} class={'proj ' + (g.festa ? arma : 'chumbo')} /> : null}
     {luneta && !morto && !espalha && <div class="luneta" />}
-    {tiro && !g.festa && !luneta && !morto ? <i key={'f' + tiro} class={'fogo ' + arma} /> : null}
     <header><div class="hv"><Av id={eu()} t={46} /><span class="barra"><i style={{ width: vida + '%' }} class={vida < 35 ? 'baixa' : ''} /></span></div><b class="tempo">{r === null ? '' : `${Math.floor(Math.ceil(r) / 60)}:${String(Math.ceil(r) % 60).padStart(2, '0')}`}</b><button class="abt" onClick={() => sme(true)}>{v.ab[eu()]}<small>{v.ab[eu()] === 1 ? 'abate' : 'abates'}</small></button></header>
     <div class="feed">{v.feed.map((f: any) => <p key={f.k}><Av id={f.a} t={24} />{jog(f.a).nome}<em>{f.cab ? 'na testa de' : 'acertou'}</em><Av id={f.v} t={24} />{jog(f.v).nome}</p>)}</div>
-    {!morto && !luneta && <img key={arma + tiro} class={'arma ' + arma + (tiro ? ' coice' : '') + (rec ? ' rec' : '')} src={arte('arma_' + arma)} alt="" />}
+    {!morto && !luneta && <div key={arma + tiro} class={'arma ' + arma + (tiro ? ' coice' : '') + (rec ? ' rec' : '')}><img src={arte('arma_' + arma)} alt="" />{tiro && !g.festa ? <i class="fogo" /> : null}</div>}
     {!espalha && !morto && <footer>
       <div class="lado"><button onClick={() => stc(!trocando)} aria-expanded={trocando} aria-label={`Trocar arma. Agora: ${g.nome}`}><img src={arte('arma_' + arma)} alt="" /></button><button onClick={() => sz(zoom === 1 ? perto : 1)} aria-pressed={zoom > 1}>{zoom === 1 ? perto + '×' : '1×'}</button>{cam.luz !== null && <button onClick={cam.lanterna} aria-pressed={!!cam.luz}>Luz</button>}</div>
       <button class="gatilho" aria-label="Atirar" onContextMenu={e => e.preventDefault()} onPointerDown={() => { atirar(); if (g.auto) { soltar(); segura.current = setInterval(atirar, 25); } }} onPointerUp={soltar} onPointerCancel={soltar} onPointerLeave={soltar}><i /></button>

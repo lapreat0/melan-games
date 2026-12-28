@@ -8,5 +8,5 @@ for (const [n, x, y] of [['Beto', 135, 580], ['Carla', 292, 560]]) { await h.loc
 await dorme(200); await foto(h, 'casais-equipe'); await bt(h, /Começar com/).click(); await h.locator('.gatilho').waitFor({ timeout: 16000 });
 await q(h, 135, 580); await dorme(500); await h.locator('.gatilho').click(); await dorme(120);
 relatar('par não leva dano', /seu par/.test(await h.locator('.marca').innerText()) && await tem(h, '.lock.amigo'));
-await h.locator('.lado button').first().click(); await q(h, 292, 560); const r = await h.locator('.gatilho').boundingBox(); await h.mouse.move(r.x + 40, r.y + 40); await h.mouse.down(); await dorme(1500); await foto(h, 'casais-agua'); await h.mouse.up();
-const v = await ps[2].locator('.hv .barra i').evaluate(e => parseInt(e.style.width)); relatar('pistola dʼágua em rajada', v < 75, v + '%'); relatar('sem erros', !erros.length, erros.join()); await b.close();
+await h.locator('.lado button').first().click(); await h.locator('.arsenal button', { hasText: 'Fuzil' }).click(); await dorme(500); await q(h, 292, 560); const r = await h.locator('.gatilho').boundingBox(); await h.mouse.move(r.x + 40, r.y + 40); await h.mouse.down(); await dorme(900); await foto(h, 'casais-fuzil'); await h.mouse.up();
+const v = await ps[2].locator('.hv .barra i').evaluate(e => parseInt(e.style.width)); relatar('fuzil em rajada', v < 75, v + '%'); relatar('sem erros', !erros.length, erros.join()); await b.close();

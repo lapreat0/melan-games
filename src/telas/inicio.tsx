@@ -26,7 +26,7 @@ export function Inicio() {
       {salva && <Bt cl="larg claro" off={!ok} onClick={() => { guardar(); criarSala(true); }}>Continuar a sala {salva.sala.codigo}</Bt>}
       <Bt cl={'larg' + (convite ? ' claro' : '')} off={!ok} onClick={() => { guardar(); if (salva) { esquecerSala(); ss(null); } criarSala(); }}>Criar sala</Bt>
       {!convite && <Bt cl="larg claro" off={!ok} onClick={() => { guardar(); app.tela = 'entrar'; mudou(); }}>Entrar numa sala</Bt>}
-      {!(nativo || (p.instalado && p.estado === 'pronto')) && <button class={'selo ' + p.estado} onClick={() => sj(true)}>{p.estado === 'baixando' ? `Guardando no celular… ${Math.round(p.n / p.de * 100)}%` : p.instalado ? 'Preparando para jogar sem internet' : 'Instalar no celular'}</button>}
+      {!(nativo || (p.instalado && p.estado === 'pronto')) && <button class={'selo ' + p.estado} onClick={() => sj(true)}>{p.estado === 'baixando' ? `Guardando no celular… ${Math.round(p.n / p.de * 100)}%` : p.estado === 'pronto' ? 'Pronto sem internet. Instalar?' : p.instalado ? 'Preparando para jogar sem internet' : 'Instalar no celular'}</button>}
       {(nativo || (p.instalado && p.estado === 'pronto')) && <p class="selo pronto">Pronto para jogar sem internet</p>}
     </section>
     {ajuda && <Instalar fechar={() => sj(false)} />}
