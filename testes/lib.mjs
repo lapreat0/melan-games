@@ -5,7 +5,7 @@ export const NOMES = ['Ana', 'Beto', 'Carla', 'Davi', 'Elisa', 'Fábio'];
 export const erros = [];
 export async function navegador(args = []) { return chromium.launch({ channel: 'chrome', args: [...args, '--disable-features=WebRtcHideLocalIpsWithMdns'] }); }
 export async function celular(b, i, extra = {}) {
-  const c = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true, locale: 'pt-BR', ...extra });
+  const c = await b.newContext({ viewport: { width: 390, height: 780 }, deviceScaleFactor: 1.5, hasTouch: true, isMobile: true, locale: 'pt-BR', serviceWorkers: process.env.SEM_SW ? 'block' : 'allow', ...extra });
   await c.addInitScript(([i, n]) => {
     if (!localStorage.getItem('mg-perfil')) localStorage.setItem('mg-perfil', JSON.stringify({ id: 'teste' + i, nome: n, avatar: i }));
     // câmera falsa: mostra a imagem que o teste mandar
@@ -18,7 +18,7 @@ export async function celular(b, i, extra = {}) {
   p.on('pageerror', e => erros.push(`${NOMES[i]}: ${e.message}`));
   p.on('console', m => m.type() === 'error' && !/favicon|net::|WebSocket|XNNPACK/.test(m.text()) && erros.push(`${NOMES[i]} console: ${m.text().slice(0, 200)}`));
   p.quem = NOMES[i]; p.setDefaultTimeout(6000);
-  await p.goto(URLB);
+  await p.goto(URLB, { timeout: 40000, waitUntil: 'domcontentloaded' });
   return p;
 }
 export const bt = (p, t) => p.locator('button', { hasText: t }).first();
