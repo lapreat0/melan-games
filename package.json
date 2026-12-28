@@ -1,0 +1,26 @@
+{
+  "name": "melan-games",
+  "version": "1.0.0",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite",
+    "build": "tsc --noEmit && vite build",
+    "publicar": "npm run build && node publicar.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^6.0.1",
+    "@mediapipe/tasks-vision": "^1.5.0",
+    "jsqr": "^1.4.0",
+    "peerjs": "^1.5.5",
+    "preact": "^11.3.0",
+    "qrcode-generator": "^2.0.4"
+  },
+  "devDependencies": {
+    "@preact/preset-vite": "^2.10.6",
+    "playwright": "^1.66.1",
+    "sharp": "^0.35.6",
+    "typescript": "5.9",
+    "vite": "^8.4.6"
+  }
+}

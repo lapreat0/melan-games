@@ -1,0 +1,10 @@
+import type { Jogo } from '../tipos';
+import { impostor } from './impostor';
+import { rabisco } from './rabisco';
+import { sintonia } from './sintonia';
+import { cem } from './cem';
+import { manada } from './manada';
+import { casal } from './casal';
+import { relampago } from './relampago';
+import { rolha } from './rolha';
+export const JOGOS: Record<string, Jogo> = Object.fromEntries([rolha, impostor, rabisco, casal, manada, sintonia, cem, relampago].map(j => [j.id, j]));
